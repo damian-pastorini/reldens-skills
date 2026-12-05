@@ -341,6 +341,16 @@ describe('ClassPath', () => {
     });
 
     describe('setOwnerSkills', () => {
+        let recordSkillsEvents = (classPath) => {
+            let firedEvents = [];
+            for(let eventName of [SkillsEvents.SET_SKILLS, SkillsEvents.LOADED_OWNER_SKILLS]){
+                classPath.listenEvent(eventName, (eventClassPath) => {
+                    firedEvents.push({eventName, eventClassPath, skills: eventClassPath.currentSkills});
+                }, eventName+'-test');
+            }
+            return firedEvents;
+        };
+
         it('should set skills for current level', async () => {
             let levels = BaseLevelsFixtures.createLevelSet();
             let skill1 = new Skill({...BaseSkillsFixtures.basicSkill, key: 'skill1', owner: mockOwner});
@@ -364,20 +374,32 @@ describe('ClassPath', () => {
             assert.strictEqual(classPath.currentSkills['skill3'], undefined);
         });
 
-        it('should fire SET_SKILLS event', async () => {
-            let eventFired = false;
+        it('should fire SET_SKILLS once and not LOADED_OWNER_SKILLS without currentSkills', async () => {
             let levels = BaseLevelsFixtures.createLevelSet();
             let classPath = new ClassPath({owner: mockOwner});
-            classPath.listenEvent(SkillsEvents.SET_SKILLS, () => {
-                eventFired = true;
-            }, 'set-skills-test');
-            await classPath.init({
-                key: 'warrior',
-                levels: levels,
-                currentLevel: 1,
-                currentExp: 0
-            });
-            assert.strictEqual(eventFired, true);
+            let firedEvents = recordSkillsEvents(classPath);
+            await classPath.init({key: 'warrior', levels: levels, currentLevel: 1, currentExp: 0});
+            assert.deepStrictEqual(firedEvents.map(firedEvent => firedEvent.eventName), [SkillsEvents.SET_SKILLS]);
+            let setSkillsEvent = [...firedEvents].shift();
+            assert.strictEqual(setSkillsEvent.eventClassPath, classPath);
+            assert.strictEqual(setSkillsEvent.skills, classPath.currentSkills);
+        });
+
+        it('should fire LOADED_OWNER_SKILLS once with the given currentSkills set and not SET_SKILLS', async () => {
+            let levels = BaseLevelsFixtures.createLevelSet();
+            let providedSkills = {
+                providedSkill: new Skill({...BaseSkillsFixtures.basicSkill, key: 'providedSkill', owner: mockOwner})
+            };
+            let classPath = new ClassPath({owner: mockOwner});
+            let firedEvents = recordSkillsEvents(classPath);
+            await classPath.init({key: 'warrior', levels, currentLevel: 1, currentExp: 0, currentSkills: providedSkills});
+            assert.deepStrictEqual(
+                firedEvents.map(firedEvent => firedEvent.eventName),
+                [SkillsEvents.LOADED_OWNER_SKILLS]
+            );
+            let loadedEvent = [...firedEvents].shift();
+            assert.strictEqual(loadedEvent.eventClassPath, classPath);
+            assert.strictEqual(loadedEvent.skills, providedSkills);
         });
 
         it('should use provided currentSkills', async () => {
