@@ -20,4 +20,5 @@
 /.claude/claude-sessions.md
 /.claude/session-summary-state.json
 /.claude/hook-bypass.flag
+/.claude/hook-approvals.json
 .hooks-ignore
