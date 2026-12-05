@@ -207,6 +207,7 @@ skills.ownerId.player-123.reldens.skills.levelUp
 
 6. **Class Path Events**
    - INIT_CLASS_PATH_END
+   - LOADED_OWNER_SKILLS
    - SET_SKILLS
    - ADD_SKILLS_BEFORE/AFTER
    - REMOVE_SKILLS_BEFORE/AFTER

@@ -534,13 +534,13 @@ await classPath.init({
 **Flow:**
 
 ```
-1. If skills parameter provided:
+1. If skills parameter provided (the owner skills already loaded):
    → Use provided skills directly
+   → Fire LOADED_OWNER_SKILLS event (params: this) and return
 2. Else if skillsByLevel defined:
    → Collect all skills from levels <= currentLevel
    → Build currentSkills object by skill key
-3. Fire SET_SKILLS event (params: this, skills)
-4. Return currentSkills
+3. Fire SET_SKILLS event (params: this)
 ```
 
 **Example:**

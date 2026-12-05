@@ -402,8 +402,9 @@ classPath.listenEvent(SkillsEvents.REMOVE_SKILLS_BEFORE, callback, 'remove-liste
 ### ClassPath Event Sequence
 
 ```
-1. INIT_CLASS_PATH_END (after initialization)
-2. SET_SKILLS (after setOwnerSkills)
+1. LOADED_OWNER_SKILLS or SET_SKILLS (setOwnerSkills, during init: LOADED_OWNER_SKILLS when the owner skills are
+   given already loaded, SET_SKILLS when they are built from the levels)
+2. INIT_CLASS_PATH_END (after initialization)
 3. ADD_SKILLS_BEFORE
 4. ADD_SKILLS_AFTER
 5. REMOVE_SKILLS_BEFORE
