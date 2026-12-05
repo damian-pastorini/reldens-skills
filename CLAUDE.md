@@ -261,7 +261,8 @@ All events are prefixed with `reldens.skills.` and appended with owner event key
 
 **Class Path Events** (fired by ClassPath):
 - `INIT_CLASS_PATH_END`: After class path initialization
-- `SET_SKILLS`: After owner skills set
+- `LOADED_OWNER_SKILLS`: After the owner skills given already loaded (init `currentSkills`) are set (args: classPath)
+- `SET_SKILLS`: After the owner skills are built from the levels up to the current one (args: classPath)
 - `ADD_SKILLS_BEFORE`: Before adding skills
 - `ADD_SKILLS_AFTER`: After adding skills
 - `REMOVE_SKILLS_BEFORE`: Before removing skills
